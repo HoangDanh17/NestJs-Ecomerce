@@ -30,8 +30,8 @@ import { AccessTokenPayloadCreate } from 'src/shared/types/jwt.type';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly hashService: HashingService,
     private readonly shareUserRepository: ShareUserRepository,
+    private readonly hashService: HashingService,
     private readonly roleService: RoleService,
     private readonly authRepository: AuthRepository,
     private readonly emailService: EmailService,
@@ -190,7 +190,7 @@ export class AuthService {
       const { userId } =
         await this.tokenService.verifyRefreshToken(refreshToken);
       const refreshTokenInDB =
-        await this.authRepository.findUniqueUserIncludeUserRole({
+        await this.authRepository.findUniqueRefreshTokenIncludeUserRole({
           token: refreshToken,
         });
       if (!refreshTokenInDB) {

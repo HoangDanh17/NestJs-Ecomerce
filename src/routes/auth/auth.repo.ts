@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import {
   DeviceType,
   RefreshTokenType,
-  RegisterBodyType,
   RoleType,
   VerificationCodeType,
 } from 'src/routes/auth/auth.model';
@@ -13,15 +12,32 @@ import { PrismaService } from 'src/shared/services/prisma.service';
 @Injectable()
 export class AuthRepository {
   constructor(private readonly prismaService: PrismaService) {}
+
   async createUser(
-    data: Omit<RegisterBodyType, 'confirmPassword' | 'code'> &
-      Pick<UserType, 'roleId'>,
+    data: Pick<
+      UserType,
+      'email' | 'name' | 'password' | 'phoneNumber' | 'roleId'
+    >,
   ): Promise<Omit<UserType, 'password' | 'totpSecret'>> {
     return await this.prismaService.user.create({
       data: data,
       omit: {
         totpSecret: true,
         password: true,
+      },
+    });
+  }
+
+  async createUserIncludeRole(
+    data: Pick<
+      UserType,
+      'email' | 'name' | 'password' | 'phoneNumber' | 'roleId' | 'avatar'
+    >,
+  ): Promise<UserType & { role: RoleType }> {
+    return await this.prismaService.user.create({
+      data: data,
+      include: {
+        role: true,
       },
     });
   }
@@ -91,7 +107,7 @@ export class AuthRepository {
     });
   }
 
-  async findUniqueUserIncludeUserRole(uniqueObject: {
+  async findUniqueRefreshTokenIncludeUserRole(uniqueObject: {
     token: string;
   }): Promise<
     (RefreshTokenType & { user: UserType & { role: RoleType } }) | null
